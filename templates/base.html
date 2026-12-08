@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SmartPark makes college parking simple. Find and reserve a campus parking space."
+    />
+    <title>SmartPark | College Parking</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/output.css') }}"
+    />
+  </head>
+
+  <body class="min-h-screen bg-blue-100 text-blue-950 antialiased">
+    <nav
+      aria-label="Main navigation"
+      class="sticky top-0 z-20 border-b border-blue-800 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-950/20"
+    >
+      <div
+        class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
+      >
+        <a
+          href="{{ url_for('index') }}"
+          class="flex items-center gap-3 self-start rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-400/40"
+        >
+          <img
+            src="{{ url_for('static', filename='images/logo.png') }}"
+            alt=""
+            aria-hidden="true"
+            class="size-10 rounded-xl object-contain shadow-lg shadow-blue-950/25"
+          />
+          <span>
+            <span class="block text-lg font-bold tracking-tight">SmartPark</span>
+            <span class="block text-xs text-blue-200">Campus parking, simplified</span>
+          </span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-1 text-sm font-semibold sm:justify-end">
+          <a
+            href="{{ url_for('index') }}"
+            class="rounded-lg px-3 py-2 text-blue-50 transition hover:bg-blue-800 hover:text-white"
+            >Home</a
+          >
+          {% if session.get('user_id') %}
+          <a
+            href="{{ url_for('dashboard') }}#available-parking"
+            class="rounded-lg px-3 py-2 text-blue-50 transition hover:bg-blue-800 hover:text-white"
+            >Find parking</a
+          >
+          <a
+            href="{{ url_for('dashboard') }}#my-bookings"
+            class="rounded-lg px-3 py-2 text-blue-50 transition hover:bg-blue-800 hover:text-white"
+            >My bookings</a
+          >
+          <span
+            class="hidden rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs text-white md:inline"
+            >{{ session.get('name') }}</span
+          >
+          <a
+            href="{{ url_for('logout') }}"
+            class="ml-1 rounded-lg bg-blue-950 px-4 py-2 font-bold text-white transition hover:bg-indigo-950 focus:outline-none focus:ring-4 focus:ring-blue-300/40"
+            >Sign out</a
+          >
+          {% else %}
+          <a
+            href="{{ url_for('login') }}"
+            class="rounded-lg px-3 py-2 text-blue-50 transition hover:bg-blue-800 hover:text-white"
+            >Sign in</a
+          >
+          <a
+            href="{{ url_for('register') }}"
+            class="ml-1 rounded-lg bg-sky-300 px-4 py-2 font-bold text-blue-950 shadow-md shadow-blue-950/20 transition hover:bg-sky-200 focus:outline-none focus:ring-4 focus:ring-sky-200/40"
+            >Create account</a
+          >
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main
+      class="mx-auto min-h-[calc(100vh-10rem)] max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+    >
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="mb-6 space-y-3" role="status" aria-live="polite">
+          {% for message in messages %}
+          <div
+            class="flex items-start gap-3 rounded-xl border border-blue-300 bg-blue-200 px-4 py-3 text-sm text-blue-950 shadow-sm"
+          >
+            <span class="font-bold" aria-hidden="true">i</span>
+            <p>{{ message }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer
+      class="border-t border-blue-800 bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950"
+    >
+      <div
+        class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
+      >
+        <a href="{{ url_for('index') }}" class="flex items-center gap-3 self-start">
+          <img
+            src="{{ url_for('static', filename='images/logo.png') }}"
+            alt=""
+            aria-hidden="true"
+            class="size-9 rounded-lg object-contain"
+          />
+          <span>
+            <span class="block font-bold text-blue-50">SmartPark</span>
+            <span class="block text-xs text-blue-200">Less time parking. More time on campus.</span>
+          </span>
+        </a>
+        <a
+          href="{{ url_for('index') }}"
+          class="self-start font-semibold text-blue-100 transition hover:text-white sm:self-auto"
+          >Back to top &uarr;</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

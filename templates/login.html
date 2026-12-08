@@ -1,0 +1,63 @@
+{% extends 'base.html' %} {% block content %}
+
+<section class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-blue-300 bg-blue-50 shadow-xl shadow-blue-950/15 md:grid-cols-[0.9fr_1.1fr]">
+  <div
+    class="hidden flex-col justify-between bg-slate-950 bg-cover bg-center p-10 text-white md:flex lg:p-12"
+    style="background-image: linear-gradient(180deg, rgba(2, 8, 23, 0.62), rgba(2, 8, 23, 0.96)), url('{{ url_for('static', filename='images/parking-bg.jpg') }}');"
+  >
+    <div>
+      <span class="text-sm font-bold uppercase tracking-[0.18em] text-blue-300">Welcome back</span>
+      <h1 class="mt-4 text-4xl font-black leading-tight tracking-tight">Good to have you back.</h1>
+      <p class="mt-4 leading-7 text-slate-300">Sign in to find your space and keep your campus day moving.</p>
+    </div>
+    <p class="text-sm text-slate-400">SmartPark · Campus parking, simplified</p>
+  </div>
+
+  <div class="p-7 sm:p-10 lg:p-12">
+    <div class="mb-8">
+      <p class="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Your account</p>
+      <h2 class="mt-2 text-3xl font-black tracking-tight text-blue-950">Sign in</h2>
+      <p class="mt-2 text-blue-800">Enter your details to continue to SmartPark.</p>
+    </div>
+
+    <form method="POST" class="space-y-5">
+      <div>
+        <label for="email" class="mb-2 block text-sm font-semibold text-blue-950">Email address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="you@college.edu"
+          class="w-full rounded-xl border border-blue-300 bg-blue-100 px-4 py-3 text-blue-950 outline-none transition placeholder:text-blue-700/60 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20"
+        />
+      </div>
+      <div>
+        <label for="password" class="mb-2 block text-sm font-semibold text-blue-950">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          class="w-full rounded-xl border border-blue-300 bg-blue-100 px-4 py-3 text-blue-950 outline-none transition placeholder:text-blue-700/60 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/25"
+      >
+        Sign in
+      </button>
+    </form>
+
+    <p class="mt-7 text-center text-sm text-blue-800">
+      New to SmartPark?
+      <a href="{{ url_for('register') }}" class="font-bold text-blue-700 hover:text-blue-800">Create an account</a>
+    </p>
+  </div>
+</section>
+
+{% endblock %}

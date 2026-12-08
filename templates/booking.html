@@ -1,0 +1,83 @@
+{% extends 'base.html' %} {% block content %}
+
+{% set location = slot.slot_number.split('-') %}
+<section class="mx-auto max-w-3xl">
+  <a
+    href="{{ url_for('dashboard') }}#available-parking"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-950"
+  >
+    <span aria-hidden="true">&larr;</span> Back to parking
+  </a>
+
+  <div class="mt-5 overflow-hidden rounded-3xl border border-blue-300 bg-blue-50 shadow-xl shadow-blue-950/10">
+    <div class="bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-7 text-white sm:px-9">
+      <p class="text-sm font-bold uppercase tracking-[0.18em] text-blue-100">Confirm your space</p>
+      <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Complete your booking</h1>
+      <p class="mt-2 text-blue-100">Add your vehicle details to reserve this space.</p>
+    </div>
+
+    <div class="p-6 sm:p-9">
+      <div class="mb-8 grid gap-3 rounded-2xl border border-blue-200 bg-blue-100 p-5 sm:grid-cols-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Parking area</p>
+          <p class="mt-1 text-lg font-bold text-blue-950">Area {{ location[0] }}</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Path</p>
+          <p class="mt-1 text-lg font-bold text-blue-950">{{ location[1] }}</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Space</p>
+          <p class="mt-1 text-lg font-bold text-blue-950">{{ location[2] }}</p>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('book_slot', slot_id=slot.id) }}" class="space-y-5">
+        <div>
+          <label for="vehicle-type" class="mb-2 block text-sm font-semibold text-blue-950">Vehicle type</label>
+          <select
+            id="vehicle-type"
+            name="vehicle_type"
+            required
+            class="w-full rounded-xl border border-blue-300 bg-blue-100 px-4 py-3 text-blue-950 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20"
+          >
+            <option value="{{ slot.vehicle_type }}" selected>{{ slot.vehicle_type }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="vehicle-registration" class="mb-2 block text-sm font-semibold text-blue-950">Vehicle registration number</label>
+          <input
+            id="vehicle-registration"
+            type="text"
+            name="vehicle_registration"
+            required
+            minlength="2"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="e.g. MH12AB1234"
+            class="w-full rounded-xl border border-blue-300 bg-blue-100 px-4 py-3 font-mono uppercase text-blue-950 outline-none transition placeholder:font-sans placeholder:normal-case placeholder:text-blue-700/60 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20"
+          />
+          <p class="mt-2 text-xs text-blue-700">Your vehicle details are saved with this booking.</p>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+          <a
+            href="{{ url_for('dashboard') }}#available-parking"
+            class="rounded-xl border border-blue-300 px-5 py-3 text-center font-semibold text-blue-900 transition hover:bg-blue-100"
+          >
+            Go back
+          </a>
+          <button
+            type="submit"
+            class="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white shadow-lg shadow-blue-900/15 transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-500/25"
+          >
+            Confirm booking
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

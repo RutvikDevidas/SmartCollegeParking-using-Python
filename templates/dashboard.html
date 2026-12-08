@@ -1,0 +1,327 @@
+{% extends 'base.html' %} {% block content %}
+
+<header class="mb-8">
+  <p class="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Student parking</p>
+  <h1 class="mt-2 text-3xl font-black tracking-tight text-blue-950 sm:text-4xl">
+    Welcome, {{ session.get('name') }}
+  </h1>
+  <p class="mt-2 text-blue-800">Choose an open campus space, book it, and manage your reservation here.</p>
+</header>
+
+<section class="mb-8 grid gap-4 sm:grid-cols-2" aria-label="Your parking summary">
+  <a href="#available-parking" class="group rounded-2xl border border-blue-300 bg-blue-50 p-6 shadow-sm transition hover:border-blue-500 hover:shadow-md">
+    <p class="text-sm font-semibold text-blue-700">Available spaces</p>
+    <div class="mt-2 flex items-end justify-between">
+      <p class="text-4xl font-black tracking-tight text-blue-950">{{ available_count }}</p>
+      <span class="text-sm font-semibold text-blue-700 group-hover:underline">Choose a space &darr;</span>
+    </div>
+  </a>
+  <a href="#my-bookings" class="group rounded-2xl border border-blue-300 bg-blue-50 p-6 shadow-sm transition hover:border-blue-500 hover:shadow-md">
+    <p class="text-sm font-semibold text-blue-700">Active reservations · all students</p>
+    <div class="mt-2 flex items-end justify-between">
+      <p class="text-4xl font-black tracking-tight text-blue-950">{{ all_active_reservations }}</p>
+      <span class="text-sm font-semibold text-blue-700 group-hover:underline">My bookings &darr;</span>
+    </div>
+    <p class="mt-1 text-xs text-blue-700">Your active bookings: {{ active_booking_count }} / 1</p>
+  </a>
+</section>
+
+<section id="available-parking" class="scroll-mt-28">
+  <div class="mb-5">
+    <p class="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Step 1 · Choose a space</p>
+    <h2 class="mt-2 text-2xl font-black tracking-tight text-blue-950">Campus parking map</h2>
+    <p class="mt-2 text-sm text-blue-800">Choose from parking areas reserved for your vehicle type.</p>
+  </div>
+
+  <div class="mb-4 flex flex-wrap gap-2 text-xs font-semibold">
+    <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">Available to book</span>
+    <span class="rounded-full bg-slate-200 px-3 py-1 text-slate-800">Occupied</span>
+    {% if active_booking %}
+    <span class="rounded-full bg-amber-300 px-3 py-1 text-amber-950">Your current booking</span>
+    {% endif %}
+  </div>
+
+  {% macro parking_vehicle_icon(vehicle_type, color_class) %}
+  {% if vehicle_type == 'Two Wheeler' %}
+  <svg viewBox="0 0 72 56" class="h-12 w-12 shrink-0 {{ color_class }}" aria-hidden="true">
+    <rect x="29" y="2" width="14" height="12" rx="7" fill="currentColor" />
+    <path d="M36 13 26 25l5 12h10l5-12-10-12Z" fill="currentColor" />
+    <path d="m27 23-8-5m26 5 8-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    <rect x="29" y="39" width="14" height="14" rx="7" fill="currentColor" />
+    <path d="M32 19h8v4h-8z" fill="#e2e8f0" />
+  </svg>
+  {% else %}
+  <svg viewBox="0 0 72 44" class="h-10 w-16 shrink-0 {{ color_class }}" aria-hidden="true">
+    <path d="M17 4h38l7 9 6 4v17H4V17l6-4 7-9Z" fill="currentColor" />
+    <path d="M21 7h30l5 8H16l5-8Zm-7 12h44v9H14z" fill="#e2e8f0" />
+    <rect x="1" y="16" width="6" height="10" rx="2" fill="currentColor" />
+    <rect x="65" y="16" width="6" height="10" rx="2" fill="currentColor" />
+  </svg>
+  {% endif %}
+  {% endmacro %}
+
+  {% macro parking_slot_cell(slot, vehicle_type, active_booking) %}
+  {% set is_yours = active_booking and slot.id == active_booking.slot_id %}
+  {% if is_yours %}
+  {% set icon_color = 'text-amber-950' %}
+  {% elif slot.status == 'Available' %}
+  {% set icon_color = 'text-slate-800' %}
+  {% else %}
+  {% set icon_color = 'text-slate-700' %}
+  {% endif %}
+  <article class="min-w-0 border-b border-r border-slate-300 {% if is_yours %}bg-amber-300{% elif slot.status == 'Available' %}bg-white hover:bg-sky-50{% else %}bg-slate-300{% endif %}">
+    <div class="flex min-h-[82px] items-center justify-between gap-3 px-3 py-2">
+      <div class="min-w-0">
+        <p class="truncate rounded-md px-2 py-1 font-mono text-xs font-bold {% if slot.status != 'Available' and not is_yours %}bg-slate-400 text-slate-950{% else %}bg-slate-200 text-slate-800{% endif %}">{{ slot.slot_number }}</p>
+        <p class="mt-1 text-xs font-semibold {% if is_yours %}text-amber-950{% elif slot.status == 'Available' %}text-emerald-700{% else %}text-slate-800{% endif %}">
+          {% if is_yours %}Your booking{% elif slot.status == 'Available' %}Available{% else %}Occupied{% endif %}
+        </p>
+      </div>
+      {{ parking_vehicle_icon(vehicle_type, icon_color) }}
+    </div>
+
+    <div class="px-3 pb-3">
+      {% if slot.status == 'Available' and active_booking %}
+      {% if slot.vehicle_type == active_booking.booked_vehicle_type %}
+      <form method="POST" action="{{ url_for('update_booking', booking_id=active_booking.id) }}">
+        <input type="hidden" name="slot_id" value="{{ slot.id }}" />
+        <button class="w-full rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-500/25">
+          Move booking here
+        </button>
+      </form>
+      {% else %}
+      <p class="rounded-lg bg-slate-200 px-3 py-2 text-center text-xs font-semibold text-slate-600">
+        For {{ slot.vehicle_type|lower }}s
+      </p>
+      {% endif %}
+      {% elif slot.status == 'Available' %}
+      <a href="{{ url_for('book_slot', slot_id=slot.id) }}" class="flex w-full justify-center rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-500/25">
+        Book this space
+      </a>
+      {% elif is_yours %}
+      <a href="#my-bookings" class="flex w-full justify-center rounded-lg border border-amber-700/30 px-3 py-2 text-sm font-bold text-amber-950 transition hover:bg-amber-200">
+        Manage booking
+      </a>
+      {% else %}
+      <p class="rounded-lg bg-slate-500 px-3 py-2 text-center text-xs font-semibold text-white">
+        Not available
+      </p>
+      {% endif %}
+    </div>
+  </article>
+  {% endmacro %}
+
+  {% macro parking_slot_cards(lots, vehicle_type, active_booking) %}
+  {% for lot in lots %}
+  <article class="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
+    <header class="flex items-center justify-between gap-3 border-b border-slate-300 bg-slate-100 px-4 py-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-600">Area {{ lot.area }} · Path {{ lot.path }}</p>
+        <h4 class="mt-1 font-bold text-slate-950">{{ vehicle_type }} parking</h4>
+      </div>
+      <span class="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-700">
+        {{ lot.slots | selectattr('status', 'equalto', 'Available') | list | length }} / {{ lot.slots | length }} free
+      </span>
+    </header>
+
+    <div class="grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1fr)] border-l border-t border-slate-300 sm:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]">
+      <div>
+        {% for slot in lot.slots[:5] %}
+        {{ parking_slot_cell(slot, vehicle_type, active_booking) }}
+        {% endfor %}
+      </div>
+      <div class="relative flex items-center justify-center border-b border-slate-500 bg-slate-600" aria-label="Drive lane">
+        <span class="absolute inset-y-3 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-yellow-300" aria-hidden="true"></span>
+        <span class="relative -rotate-90 rounded bg-slate-700 px-1 py-2 text-[9px] font-black uppercase tracking-widest text-white">Road</span>
+      </div>
+      <div>
+        {% for slot in lot.slots[5:] %}
+        {{ parking_slot_cell(slot, vehicle_type, active_booking) }}
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+    <h4 class="text-lg font-bold text-slate-950">No {{ vehicle_type|lower }} spaces are configured</h4>
+    <p class="mt-2 text-sm text-slate-600">Run the parking slot setup to add spaces for this vehicle type.</p>
+  </div>
+  {% endfor %}
+  {% endmacro %}
+
+  {% if not active_booking or active_booking.booked_vehicle_type == 'Two Wheeler' %}
+  <section class="mt-8 rounded-3xl border border-slate-300 bg-slate-100 p-4 sm:p-6" aria-labelledby="two-wheeler-heading">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Parking zone 1</p>
+        <h3 id="two-wheeler-heading" class="mt-1 text-xl font-black text-blue-950">Two-wheelers</h3>
+      </div>
+      <span class="rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800">
+        {{ two_wheeler_available_count }} spaces available
+      </span>
+    </div>
+    <div class="grid gap-4 2xl:grid-cols-2">
+      {{ parking_slot_cards(two_wheeler_lots, 'Two Wheeler', active_booking) }}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not active_booking or active_booking.booked_vehicle_type == 'Four Wheeler' %}
+  <section class="mt-8 rounded-3xl border border-slate-300 bg-slate-100 p-4 sm:p-6" aria-labelledby="four-wheeler-heading">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Parking zone 2</p>
+        <h3 id="four-wheeler-heading" class="mt-1 text-xl font-black text-blue-950">Four-wheelers</h3>
+      </div>
+      <span class="rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800">
+        {{ four_wheeler_available_count }} spaces available
+      </span>
+    </div>
+    <div class="grid gap-4 2xl:grid-cols-2">
+      {{ parking_slot_cards(four_wheeler_lots, 'Four Wheeler', active_booking) }}
+    </div>
+  </section>
+  {% endif %}
+</section>
+
+{% macro booking_actions(booking, available_move_slots, form_suffix) %}
+{% if booking.status == 'Booked' %}
+<div class="space-y-3">
+  {% set available_slots = available_move_slots.get(booking.id, []) %}
+  {% if available_slots %}
+  <form method="POST" action="{{ url_for('update_booking', booking_id=booking.id) }}" class="space-y-2">
+    <label for="slot-{{ booking.id }}-{{ form_suffix }}" class="block text-xs font-semibold text-blue-900">Move to another space</label>
+    <select
+      id="slot-{{ booking.id }}-{{ form_suffix }}"
+      name="slot_id"
+      required
+      class="w-full rounded-xl border border-blue-300 bg-blue-100 px-3 py-2 text-blue-950 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20"
+    >
+      <option value="" selected disabled>Choose an available space</option>
+      {% for available_slot in available_slots %}
+      <option value="{{ available_slot.id }}">{{ available_slot.slot_number }} · {{ available_slot.vehicle_type }}</option>
+      {% endfor %}
+    </select>
+    <button class="w-full rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white transition hover:bg-blue-800">
+      Move booking
+    </button>
+  </form>
+  {% else %}
+  <p class="text-xs text-blue-700">No other spaces are currently available.</p>
+  {% endif %}
+  <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}">
+    <button class="w-full rounded-lg border border-blue-300 px-3 py-2 font-semibold text-blue-900 transition hover:bg-blue-100">
+      Cancel booking
+    </button>
+  </form>
+</div>
+{% else %}
+<span class="text-xs text-blue-700">Cancelled</span>
+{% endif %}
+{% endmacro %}
+
+<section id="my-bookings" class="mt-12 scroll-mt-28">
+  <div class="mb-5">
+    <p class="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Step 2 · Manage your reservation</p>
+    <h2 class="mt-2 text-2xl font-black tracking-tight text-blue-950">My bookings</h2>
+    <p class="mt-2 text-sm text-blue-800">Move your active booking to another available space or cancel it here.</p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2 xl:hidden">
+    {% for booking in bookings %}
+    {% set location = booking.slot_number.split('-') %}
+    <article class="rounded-2xl border border-blue-300 bg-blue-50 p-4 shadow-sm sm:p-5">
+      <header class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Booking #{{ booking.id }}</p>
+          <h3 class="mt-1 font-bold text-blue-950">{{ location[0] }} · {{ location[1] }} · Space {{ location[2] }}</h3>
+        </div>
+        {% if booking.status == 'Booked' %}
+        <span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Active</span>
+        {% else %}
+        <span class="shrink-0 rounded-full bg-blue-200 px-3 py-1 text-xs font-bold text-blue-900">Cancelled</span>
+        {% endif %}
+      </header>
+
+      <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-blue-200 pt-4 text-sm">
+        <div class="min-w-0">
+          <dt class="text-xs font-semibold text-blue-700">Vehicle</dt>
+          <dd class="mt-1 break-words text-blue-950">{{ booking.booked_vehicle_type }}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-xs font-semibold text-blue-700">Date</dt>
+          <dd class="mt-1 text-blue-950">{{ booking.booking_date }}</dd>
+        </div>
+        <div class="col-span-2 min-w-0">
+          <dt class="text-xs font-semibold text-blue-700">Registration</dt>
+          <dd class="mt-1 break-all font-mono text-blue-950">
+            {{ booking.vehicle_registration or 'Not provided' }}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-4 border-t border-blue-200 pt-4">
+        {{ booking_actions(booking, available_move_slots, 'mobile') }}
+      </div>
+    </article>
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-blue-300 bg-blue-50 px-6 py-10 text-center sm:col-span-2">
+      <p class="font-semibold text-blue-950">No bookings yet</p>
+      <p class="mt-1 text-sm text-blue-800">Choose an available space above to make your first reservation.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="hidden overflow-x-auto rounded-2xl border border-blue-300 bg-blue-50 shadow-sm xl:block">
+    <table class="w-full min-w-[1000px] text-left text-sm">
+      <thead class="bg-blue-900 text-xs uppercase tracking-wider text-blue-50">
+        <tr>
+          <th scope="col" class="px-5 py-4">Booking</th>
+          <th scope="col" class="px-5 py-4">Area / path / space</th>
+          <th scope="col" class="px-5 py-4">Vehicle type</th>
+          <th scope="col" class="px-5 py-4">Registration</th>
+          <th scope="col" class="px-5 py-4">Date</th>
+          <th scope="col" class="px-5 py-4">Status</th>
+          <th scope="col" class="px-5 py-4">Manage booking</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+        {% set location = booking.slot_number.split('-') %}
+        <tr class="border-b border-blue-200 last:border-0">
+          <td class="px-5 py-4 font-semibold text-blue-950">#{{ booking.id }}</td>
+          <td class="px-5 py-4 font-semibold text-blue-900">
+            {{ location[0] }} / {{ location[1] }} / {{ location[2] }}
+          </td>
+          <td class="px-5 py-4 text-blue-800">{{ booking.booked_vehicle_type }}</td>
+          <td class="px-5 py-4 font-mono text-blue-800">
+            {% if booking.vehicle_registration %}
+            {{ booking.vehicle_registration }}
+            {% else %}
+            <span class="font-sans text-blue-600">Not provided</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-4 text-blue-800">{{ booking.booking_date }}</td>
+          <td class="px-5 py-4">
+            {% if booking.status == 'Booked' %}
+            <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Active</span>
+            {% else %}
+            <span class="rounded-full bg-blue-200 px-3 py-1 text-xs font-bold text-blue-900">Cancelled</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-4">{{ booking_actions(booking, available_move_slots, 'desktop') }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="px-5 py-12 text-center">
+            <p class="font-semibold text-blue-950">No bookings yet</p>
+            <p class="mt-1 text-sm text-blue-800">Choose an available space above to make your first reservation.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
